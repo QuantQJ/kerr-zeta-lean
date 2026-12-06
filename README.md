@@ -37,6 +37,9 @@ gives the unconditional statement.
 
 ### With the Riemann hypothesis proved
 
+Paper: *The lowest zero of the Riemann zeta function and the zero-free region constant C₈ in Lean 4*,
+[`paper/first_zero_c8.pdf`](paper/first_zero_c8.pdf), https://doi.org/10.5281/zenodo.24900658
+
 [`unconditional/`](unconditional/) applies the Lean proof of the Riemann hypothesis released on
 2026-11-20 to the theorems above, on that proof's toolchain (Lean 4.33.1). No hypotheses remain.
 Added 2026-12-06.
