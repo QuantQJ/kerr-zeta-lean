@@ -56,6 +56,11 @@ gives the unconditional statement.
 supplies the prime number theorem with error term and the de la Vallée-Poussin zero-free region
 used by `Kerr/Zeta/ClassicalDischarged.lean`.
 
+## Citation
+
+James Campbell Ross Stuart Kerr, *kerr-zeta-lean* v1.0.0, Zenodo, 2026-12-06.
+https://doi.org/10.5281/zenodo.24894731
+
 ## Licence
 
 Apache-2.0; see `LICENSE` and `NOTICE` for third-party credits.
