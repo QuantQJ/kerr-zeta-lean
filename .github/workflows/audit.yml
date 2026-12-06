@@ -1,0 +1,66 @@
+name: build-and-audit
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 240
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install elan
+        run: |
+          curl -sSf https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+
+      - name: Free disk and add swap (some kernel-checked certificates need >16 GB)
+        run: |
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL /usr/local/share/boost || true
+          df -h / /mnt || true
+          sudo swapoff -a || true
+          SW=/swapfile
+          if mountpoint -q /mnt && [ "$(df --output=avail -BG /mnt | tail -1 | tr -dc 0-9)" -gt 30 ]; then SW=/mnt/swapfile; fi
+          AV=$(df --output=avail -BG "$(dirname $SW)" | tail -1 | tr -dc 0-9)
+          SZ=$(( AV > 40 ? 20 : AV / 2 ))
+          echo "swap $SW size ${SZ}G (avail ${AV}G)"
+          sudo fallocate -l ${SZ}G $SW
+          sudo chmod 600 $SW
+          sudo mkswap $SW
+          sudo swapon $SW
+          free -g
+          df -h /
+
+      - name: Cache Mathlib oleans
+        uses: actions/cache@v4
+        with:
+          path: .lake/packages
+          key: mathlib-${{ hashFiles('lake-manifest.json', 'lean-toolchain') }}
+
+      - name: Get Mathlib cache
+        run: lake exe cache get
+
+      - name: Cache project oleans
+        uses: actions/cache@v4
+        with:
+          path: .lake/build
+          key: build-${{ github.sha }}
+          restore-keys: build-
+
+      - name: Build memory-heavy modules one at a time
+        run: |
+          lake build Kerr.GoldenRatio.NonacciSquares
+
+      - name: Build every root
+        run: lake build
+
+      - name: Axiom audit (fail-closed, one result per audited name)
+        run: |
+          lake env lean AxiomAudit.lean > audit.txt 2>&1 || { cat audit.txt; exit 1; }
+          python3 tools/audit_check.py
+
+      - name: Forbidden patterns in code (comment-aware)
+        run: python3 tools/forbidden_scan.py
