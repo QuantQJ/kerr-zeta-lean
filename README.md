@@ -74,7 +74,7 @@ used by `Kerr/Zeta/ClassicalDischarged.lean`.
 ## Citation
 
 James Campbell Ross Stuart Kerr, *kerr-zeta-lean* v1.1.0, Zenodo, 2026-12-06.
-https://doi.org/10.5281/zenodo.24894731
+https://doi.org/10.5281/zenodo.24899743 (all versions: https://doi.org/10.5281/zenodo.24894730)
 
 ## Licence
 
