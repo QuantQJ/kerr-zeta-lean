@@ -1,0 +1,184 @@
+\documentclass[11pt]{amsart}
+\usepackage[margin=1in]{geometry}
+\usepackage{amssymb}
+\newtheorem{theorem}{Theorem}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{lemma}[theorem]{Lemma}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\DeclareMathOperator{\re}{Re}
+\DeclareMathOperator{\im}{Im}
+\emergencystretch=4em\sloppy
+\begin{document}
+\title[The lowest zero of zeta and the constant $C_8$ in Lean 4]{The lowest zero of the Riemann zeta function\\ and the zero-free region constant $C_8$ in Lean 4}
+\author{James C. Kerr}
+\date{December 6, 2026}
+\subjclass[2020]{Primary 11M26; Secondary 11M06, 11Y35, 68V20}
+\keywords{Riemann zeta function, first zero, zero-free region, optimization constants, formal verification, Lean}
+\begin{abstract}
+We give a Lean~4 proof, with no hypothesis, that the Riemann zeta function has a zero $\tfrac12+i\gamma$ with
+$14\le\gamma<15$. The proof is a sign change of the completed zeta function between heights $13$ and $15$,
+obtained from rational disc arithmetic for $\zeta$ and an explicit polar form of the gamma factor.
+Combined with the formalized proof of the Riemann hypothesis released by Alp\"oge in November 2026, this gives
+machine-checked statements with no hypotheses of the following: the lowest zero ordinate $\gamma_1$ exists and
+lies in $[14,15)$; the constant $C_8$ of the classical zero-free region in the table of optimization constants
+of Tao et al.\ equals $2/\log\gamma_1$; and the Lindel\"of hypothesis, the bounds
+$M(x),L(x)=O(x^{1/2+\varepsilon})$ for the Mertens and Liouville sums, and von Koch's bound
+$\psi(x)-x=O(\sqrt x\log^2x)$ hold. All statements compile at trust level zero against the released proof
+and depend only on the three standard axioms of Lean.
+\end{abstract}
+\maketitle
+
+\section{Statements}
+Let $\zeta$ be the Riemann zeta function and $\Lambda(s)=\pi^{-s/2}\Gamma(s/2)\zeta(s)$ the completed zeta
+function. A nontrivial zero is a zero of $\zeta$ with $0<\re s<1$.
+
+\begin{theorem}[\texttt{exists\_zero}]\label{thm:zero}
+There is a real number $\gamma$ with $14\le\gamma<15$ and $\zeta(\tfrac12+i\gamma)=0$.
+\end{theorem}
+
+Theorem~\ref{thm:zero} does not use the Riemann hypothesis (RH). The next statements use the Lean theorem
+\texttt{riemannHypothesis : RiemannHypothesis} of the release \cite{Alpoge}; they are compiled against it, so
+no hypothesis remains in their formal statements.
+
+\begin{theorem}[\texttt{first\_zero}]\label{thm:first}
+There is $\gamma_1$ with $14\le\gamma_1<15$, $\zeta(\tfrac12+i\gamma_1)=0$, and $\gamma_1\le|\im s|$ for every
+nontrivial zero $s$ of $\zeta$.
+\end{theorem}
+
+The table of optimization constants maintained by Tao and collaborators \cite{Tao} defines $C_8$ as the least
+constant $R$ such that $\zeta$ has no zero $\sigma+it$ with $|t|\ge2$ and $\sigma>1-1/(R\log|t|)$. Call $R>0$
+\emph{admissible} if it has this property. The table records the lower bound $2/\log\gamma_1$ and an
+unconditional upper bound from the literature on explicit zero-free regions.
+
+\begin{theorem}[\texttt{c8}]\label{thm:c8}
+With $\gamma_1$ as in Theorem~\ref{thm:first}, the number $2/\log\gamma_1$ is the least admissible $R$. That is,
+$C_8=2/\log\gamma_1$.
+\end{theorem}
+
+Since $14\le\gamma_1<15$, Theorem~\ref{thm:c8} gives $0.73853<C_8\le0.75785$; the value is
+$C_8=2/\log(14.134725\ldots)=0.755106\ldots$.
+
+\begin{theorem}\label{thm:classical}
+\begin{enumerate}
+\item For every $\varepsilon>0$ there is $C$ with $|\zeta(\tfrac12+it)|\le C|t|^{\varepsilon}$ for $|t|\ge1$.
+\item For every $\varepsilon>0$ there is $C$ with $|M(x)|\le Cx^{1/2+\varepsilon}$ and
+$|L(x)|\le Cx^{1/2+\varepsilon}$ for $x\ge1$, where $M(x)=\sum_{n\le x}\mu(n)$ and $L(x)=\sum_{n\le x}\lambda(n)$.
+\item There is $C$ with $|\psi(x)-x|\le C\sqrt x\log^2x$ for $x\ge2$.
+\end{enumerate}
+\end{theorem}
+
+The Lean names are \texttt{lindelof}, \texttt{mertens\_growth}, \texttt{liouville\_growth} and
+\texttt{von\_koch}.
+
+Under RH the identity $C_8=2/\log\gamma_1$ is immediate, and the implications behind
+Theorem~\ref{thm:classical} are classical \cite{Titchmarsh}. What is reported here is that each statement is
+now a closed Lean theorem, and that the existence and location of the lowest zero, which the identity for
+$C_8$ needs, is proved in Lean rather than taken from numerical tables.
+
+\section{The sign change}
+\subsection{The completed zeta function on the critical line}
+Mathlib \cite{mathlib} provides $\Lambda$, under the name \texttt{completedRiemannZeta}, the functional
+equation
+$\Lambda(1-s)=\Lambda(s)$ and $\zeta(s)=\Lambda(s)/\Gamma_{\mathbb R}(s)$ for $s\ne0$, with
+$\Gamma_{\mathbb R}(s)=\pi^{-s/2}\Gamma(s/2)$. We prove $\Lambda(\bar s)=\overline{\Lambda(s)}$. For real $t$
+the point $s=\tfrac12+it$ has $1-s=\bar s$, so $\Lambda(\tfrac12+it)$ is real. Write
+$\lambda(t)=\re\Lambda(\tfrac12+it)$; it is continuous, and $\zeta(\tfrac12+it)=0$ if and only if $\lambda(t)=0$.
+
+\subsection{The gamma factor}
+For $y\ge0$ put
+\[
+S(y)=-\arctan(4y)+\sum_{k\ge0}\Big(y\log\big(1+\tfrac1{k+1}\big)-\arctan\frac{y}{k+5/4}\Big).
+\]
+This is a continuous argument of $\Gamma(\tfrac14+iy)$: there is $q>0$ with
+$\Gamma(\tfrac14+iy)=q\,e^{iS(y)}$ (\texttt{Gamma\_polar}), from Euler's limit formula for $\Gamma$. Comparing the
+series with an integral gives, for $y>0$ (\texttt{Sarg\_bounds}),
+\begin{equation}\label{eq:S}
+y\log y-y-\frac\pi2\;\le\;S(y)\;\le\;y\log y-y+\frac\pi8+\frac1{32y}.
+\end{equation}
+Hence for $t\ge0$ there is $q>0$ with
+\begin{equation}\label{eq:polar}
+\Gamma_{\mathbb R}(\tfrac12+it)=q\,e^{i\theta(t)},\qquad\theta(t)=S(t/2)-\tfrac t2\log\pi,
+\end{equation}
+(\texttt{Gamma$\mathbb R$\_polar}), and since $\Lambda=\Gamma_{\mathbb R}\zeta$,
+\begin{equation}\label{eq:reim}
+q\,\re\zeta(\tfrac12+it)=\lambda(t)\cos\theta(t),\qquad q\,\im\zeta(\tfrac12+it)=-\lambda(t)\sin\theta(t).
+\end{equation}
+From \eqref{eq:S} with rational bounds for $\log$ and $\pi$ one gets
+\[
+-\tfrac{3\pi}2<\theta(13)\le0,\qquad-\pi\le\theta(15)\le0 .
+\]
+(The enclosures from \eqref{eq:S} are $\theta(13)\in[-3.35,-1.37]$ and $\theta(15)\in[-2.55,-0.57]$.)
+
+\subsection{The values of $\zeta$}
+For $\tfrac12\le\re s\le1$, $s\ne1$, Euler--Maclaurin summation gives
+\[
+\zeta(s)=F_{20}(s)+E,\qquad F_{20}(s)=\sum_{n=1}^{19}n^{-s}+\frac{20^{1-s}}{s-1}+\frac{20^{-s}}2,
+\]
+with an explicit bound for $|E|$ that is a polynomial in $|\im s|$ with rational coefficients
+(\texttt{zeta\_sub\_F20\_le}). The number $F_{20}(\tfrac12+it)$ for rational $t$ is enclosed in a disc with
+rational centre and radius by disc arithmetic: each $n^{-s}$ is computed from a rational approximation of
+$\log n$ and a truncated exponential series with a remainder bound. This is the arithmetic of the certificate
+that $\zeta$ has no zero with $0<\re s<1$ and $|\im s|<14$ (\texttt{zeta\_ne\_zero\_strip\_lt\_fourteen}), which
+is part of the same library \cite{kzl}. Two Boolean checks, decided in the Lean kernel, give
+\[
+\re\zeta(\tfrac12+13i)>0,\qquad\im\zeta(\tfrac12+13i)<0,\qquad\im\zeta(\tfrac12+15i)>0 .
+\]
+
+\subsection{Proof of Theorem~\ref{thm:zero}}
+At $t=13$: by \eqref{eq:reim}, $\lambda(13)\ne0$. If $\lambda(13)>0$, then $\im\zeta<0$ gives $\sin\theta(13)>0$,
+so $\theta(13)\in(-\tfrac{3\pi}2,-\pi)$, where $\cos\theta<0$; this contradicts $\re\zeta>0$. So $\lambda(13)<0$.
+At $t=15$: $\sin\theta(15)\le0$ and $\im\zeta>0$ give $\lambda(15)>0$ by \eqref{eq:reim}. By the intermediate
+value theorem $\lambda(\gamma)=0$ for some $\gamma\in(13,15)$, and $\gamma\ge14$ by the certificate below
+height $14$. \qed
+
+\subsection{Proof of Theorem~\ref{thm:first}}
+The set $Z=\{\gamma\in[14,15]:\zeta(\tfrac12+i\gamma)=0\}$ is compact and nonempty; let $\gamma_1=\min Z$. Let
+$s$ be a nontrivial zero. By RH, $\re s=\tfrac12$; by the certificate, $|\im s|\ge14$. If $|\im s|\le15$ then
+$|\im s|\in Z$, because $\zeta(\bar s)=\overline{\zeta(s)}$, so $|\im s|\ge\gamma_1$; otherwise
+$|\im s|>15>\gamma_1$. \qed
+
+\subsection{Proof of Theorem~\ref{thm:c8}}
+Let $R>0$. If $R$ is admissible, the zero $\tfrac12+i\gamma_1$ has $\gamma_1\ge2$, so
+$\tfrac12\le1-1/(R\log\gamma_1)$, that is $R\ge2/\log\gamma_1$. Conversely let $R\ge2/\log\gamma_1$ and let
+$\sigma+it$ be a zero with $|t|\ge2$. It is nontrivial, since $\zeta$ has no zero with $\sigma\ge1$ and none
+with $\sigma\le0$ off the real axis. So $\sigma=\tfrac12$ and $|t|\ge\gamma_1$, and
+$1-1/(R\log|t|)\ge1-1/(R\log\gamma_1)\ge\tfrac12=\sigma$. \qed
+
+The Lean file also contains the forms of this argument that do not use RH: a zero-free half-plane
+$\re s>\theta$ gives $C_8\le1/((1-\theta)\log14)$, and a zero-free half-plane together with RH verified up to
+a height $H$ gives $C_8\le2/\log14$. Theorem~\ref{thm:c8} is the instance $\theta=\tfrac12$.
+
+\section{The formalization}
+The sources are the directory \texttt{unconditional/} of \cite{kzl}, version 1.1.0, on Lean 4.33.1, the
+toolchain of the release \cite{Alpoge}. The file \texttt{Kerr/Zeta/FirstZero.lean} proves
+Theorem~\ref{thm:zero} and the reduction of Theorem~\ref{thm:first} to RH; \texttt{Kerr/Zeta/TaoC8.lean} the
+statements on $C_8$; \texttt{Kerr/Zeta/Littlewood.lean} and \texttt{Kerr/Zeta/ExplicitFormula.lean} the
+classical implications; \texttt{Unconditional.lean} applies \texttt{riemannHypothesis}. The prime number
+theorem inputs are the files of the PrimeNumberTheoremAnd project \cite{PNT} ported to this toolchain.
+
+On December 6, 2026 the build script compiled all 31 files from a clean directory with no errors, compiled
+\texttt{Unconditional.lean} with \texttt{--trust=0}, and replayed all 31 modules with \texttt{leanchecker}.
+Every theorem named above depends on the axioms \texttt{propext}, \texttt{Classical.choice} and
+\texttt{Quot.sound} only. The two kernel-decided checks at heights $13$ and $15$ use
+\texttt{decide +kernel}. The correctness of Theorems \ref{thm:first}--\ref{thm:classical} as mathematics rests on
+the release \cite{Alpoge}, which is a separate development; what is checked here is that they follow from
+its Lean theorem. Theorem~\ref{thm:zero} is independent of it.
+
+\subsection*{Acknowledgement}
+The Lean development and this note were prepared with the assistance of AI systems; every formal statement is
+checked by the Lean kernel.
+
+\begin{thebibliography}{9}
+\bibitem{Alpoge} L.~Alp\"oge, Lean formalization of a proof of the Riemann hypothesis and of the generalized Riemann
+hypothesis for Dirichlet $L$-functions, with an accompanying note, 20 November 2026, \texttt{alpo.ge/remark.pdf}.
+\bibitem{kzl} J.~C.~Kerr, \emph{kerr-zeta-lean}, version 1.1.0, Zenodo, 2026, doi:10.5281/zenodo.24899743;
+\texttt{github.com/QuantQJ/kerr-zeta-lean}.
+\bibitem{mathlib} The mathlib Community, The Lean mathematical library, in \emph{Proc. CPP 2020}, ACM, 2020, 367--381.
+\bibitem{PNT} A.~Kontorovich, T.~Tao et al., \emph{PrimeNumberTheoremAnd}, Lean project,\\
+\texttt{github.com/AlexKontorovich/PrimeNumberTheoremAnd}.
+\bibitem{Tao} T.~Tao et al., \emph{Optimization constants in mathematics}, constant $C_8$,\\
+\texttt{teorth.github.io/optimizationproblems/constants/8a.html}.
+\bibitem{Titchmarsh} E.~C.~Titchmarsh, \emph{The Theory of the Riemann Zeta-function}, 2nd ed., Oxford Univ. Press, 1986.
+\end{thebibliography}
+\end{document}
