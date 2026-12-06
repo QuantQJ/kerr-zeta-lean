@@ -35,6 +35,21 @@ gives the unconditional statement.
 | Tao's constant C₈ (classical zero-free region) equals `2 / log γ₁`, from a zero-free half-plane and verification to height 3·10¹² | `c8_eq_lower_of_verified` | `Kerr/Zeta/TaoC8.lean` | 2026-11-11 (`a8b4f2d`) |
 | Powerful numbers: error-term improvement from a zero-free half-plane | `errorTermImprovement_of_quasiRH_only` | `Kerr/NumberTheory/PowerfulNumbers.lean` | 2026-11-11 (`9f58630`) |
 
+### With the Riemann hypothesis proved
+
+[`unconditional/`](unconditional/) applies the Lean proof of the Riemann hypothesis released on
+2026-11-20 to the theorems above, on that proof's toolchain (Lean 4.33.1). No hypotheses remain.
+Added 2026-12-06.
+
+| Result | Theorem (`Kerr.Unconditional.`) |
+|---|---|
+| Lindelöf hypothesis | `lindelof` |
+| `M(x) = O(x^{1/2+ε})`, `L(x) = O(x^{1/2+ε})` | `mertens_growth`, `liouville_growth` |
+| `\|ψ(x) − x\| ≤ C √x log² x` | `von_koch` |
+| `ζ` has a zero `1/2 + iγ` with `14 ≤ γ < 15` (proved without RH) | `exists_zero` |
+| The lowest zero ordinate `γ₁` exists, `14 ≤ γ₁ < 15` | `first_zero` |
+| Tao's constant C₈ equals `2 / log γ₁` | `c8` |
+
 ### Unconditional
 
 | Result | Theorem | File | First commit |
@@ -58,7 +73,7 @@ used by `Kerr/Zeta/ClassicalDischarged.lean`.
 
 ## Citation
 
-James Campbell Ross Stuart Kerr, *kerr-zeta-lean* v1.0.0, Zenodo, 2026-12-06.
+James Campbell Ross Stuart Kerr, *kerr-zeta-lean* v1.1.0, Zenodo, 2026-12-06.
 https://doi.org/10.5281/zenodo.24894731
 
 ## Licence
