@@ -74,6 +74,11 @@ Added 2026-12-06.
 supplies the prime number theorem with error term and the de la Vallée-Poussin zero-free region
 used by `Kerr/Zeta/ClassicalDischarged.lean`.
 
+## Feedback
+
+- If you know an earlier statement, proof or formalization of a result here, please [open an issue](https://github.com/QuantQJ/kerr-zeta-lean/issues/new) with the reference.
+- Reports of an error, a gap in a proof, or a statement that does not say what this README claims are welcome the same way.
+
 ## Citation
 
 James Campbell Ross Stuart Kerr, *kerr-zeta-lean* v1.1.0, Zenodo, 2026-12-06.
